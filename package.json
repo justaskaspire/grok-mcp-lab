@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:mcp": "node scripts/test-mcp.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
     "typescript": "^5.9.3",
-    "wrangler": "latest"
+    "wrangler": "latest",
+    "@modelcontextprotocol/client": "2.4.0"
   }
 }
