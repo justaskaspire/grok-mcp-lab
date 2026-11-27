@@ -2,6 +2,10 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 
+const textResult = (text: string) => ({
+  content: [{ type: "text" as const, text }]
+});
+
 function createServer() {
   const server = new McpServer({
     name: "grok-mcp-lab",
@@ -12,47 +16,42 @@ function createServer() {
     "hello_world",
     {
       description: "A basic connection test. Returns a greeting.",
-      inputSchema: { name: z.string().default("Grok") }
+      inputSchema: z.object({ name: z.string().default("Grok") })
     },
-    async ({ name }) => ({
-      content: [{ type: "text", text: `Hello, ${name}! Your Grok MCP Lab connection works.` }]
-    })
+    async ({ name }) =>
+      textResult(`Hello, ${name}! Your Grok MCP Lab connection works.`)
   );
 
   server.registerTool(
     "get_server_info",
     {
       description: "Returns basic information about this MCP test server.",
-      inputSchema: {}
+      inputSchema: z.object({})
     },
-    async () => ({
-      content: [{
-        type: "text",
-        text: JSON.stringify({
-          name: "grok-mcp-lab",
-          version: "0.1.0",
-          runtime: "Cloudflare Workers",
-          transport: "Streamable HTTP",
-          purpose: "Testing Grok custom MCP connectors"
-        }, null, 2)
-      }]
-    })
+    async () =>
+      textResult(JSON.stringify({
+        name: "grok-mcp-lab",
+        version: "0.1.0",
+        runtime: "Cloudflare Workers",
+        transport: "Streamable HTTP",
+        purpose: "Testing Grok custom MCP connectors"
+      }, null, 2))
   );
 
   server.registerTool(
     "calculator",
     {
       description: "Performs a basic arithmetic operation on two numbers.",
-      inputSchema: {
+      inputSchema: z.object({
         a: z.number(),
         b: z.number(),
         operation: z.enum(["add", "subtract", "multiply", "divide"])
-      }
+      })
     },
     async ({ a, b, operation }) => {
       if (operation === "divide" && b === 0) {
         return {
-          content: [{ type: "text", text: "Error: division by zero is not allowed." }],
+          ...textResult("Error: division by zero is not allowed."),
           isError: true
         };
       }
@@ -60,9 +59,7 @@ function createServer() {
         : operation === "subtract" ? a - b
         : operation === "multiply" ? a * b
         : a / b;
-      return {
-        content: [{ type: "text", text: `${a} ${operation} ${b} = ${result}` }]
-      };
+      return textResult(`${a} ${operation} ${b} = ${result}`);
     }
   );
 
@@ -70,32 +67,30 @@ function createServer() {
     "get_current_time",
     {
       description: "Returns the current UTC time from the server runtime.",
-      inputSchema: {}
+      inputSchema: z.object({})
     },
-    async () => ({
-      content: [{ type: "text", text: new Date().toISOString() }]
-    })
+    async () => textResult(new Date().toISOString())
   );
 
   server.registerTool(
     "echo_message",
     {
       description: "Echoes a message exactly as received. Useful for testing arguments.",
-      inputSchema: { message: z.string() }
+      inputSchema: z.object({ message: z.string() })
     },
-    async ({ message }) => ({
-      content: [{ type: "text", text: message }]
-    })
+    async ({ message }) => textResult(message)
   );
 
   server.registerTool(
     "test_error",
     {
       description: "Intentionally returns an MCP tool error to test client error handling.",
-      inputSchema: { reason: z.string().default("Intentional test error") }
+      inputSchema: z.object({
+        reason: z.string().default("Intentional test error")
+      })
     },
     async ({ reason }) => ({
-      content: [{ type: "text", text: reason }],
+      ...textResult(reason),
       isError: true
     })
   );
