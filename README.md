@@ -46,6 +46,30 @@ Health check: `http://localhost:8787/health`
 
 Deployment is intentionally not performed by this repository setup. Review and test locally first.
 
+
+## Deploy from an Android phone (Cloudflare dashboard)
+
+This repository already includes `wrangler.jsonc` and the `deploy` npm script.
+The Worker name is `grok-mcp-lab`, the entry point is `src/index.ts`, and the
+MCP endpoint will be `/mcp`.
+
+To connect this repository in Cloudflare:
+
+1. Open **Workers & Pages** in the Cloudflare dashboard.
+2. Choose **Create application**, then **GitHub**.
+3. Authorize GitHub if asked and select `justaskaspire/grok-mcp-lab`.
+4. Use the `main` branch and repository root (`/`) as the root directory.
+5. Leave the build command empty; use `npx wrangler deploy` as the deploy command.
+6. Review the settings carefully. **Save and Deploy publishes the Worker**; do not press it until deployment is explicitly approved.
+
+Cloudflare should use the existing `wrangler.jsonc`. Do not let an auto-configuration
+flow replace it without reviewing the proposed changes. After an approved deployment,
+check `https://<worker-subdomain>.workers.dev/health` first, then use
+`https://<worker-subdomain>.workers.dev/mcp` as the Grok connector URL.
+
+Cloudflare Git integration documentation:
+https://developers.cloudflare.com/workers/ci-cd/builds/
+
 ## Test checklist
 
 - [ ] Health endpoint returns `ok: true`
