@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  typecheck:
+  typecheck-and-mcp-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,3 +17,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - name: Test live MCP protocol
+        run: npm run test:mcp
+        env:
+          MCP_URL: https://grok-mcp-lab.justaskaspire.workers.dev/mcp
